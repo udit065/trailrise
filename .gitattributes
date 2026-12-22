@@ -1,2 +1,2 @@
-*.apk binary
 * text eol=lf
+*.apk -text -diff
