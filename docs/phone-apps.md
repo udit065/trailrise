@@ -32,10 +32,10 @@ Apple requires, for a phone or the App Store:
 
 ## Change the server address
 
-`web/config.js` holds `window.TRAILRISE = { api: '' }`.
+`web/config.js` holds the address the phone app uses. The website always uses the server it was opened from.
 
-- Empty (the default): the phone app keeps everything on the phone. There is no sign-in.
-- The full `https://` address of the server: the app turns on accounts (sign up and sign in). Goals kept on the phone move into the account at sign up.
+- The full `https://` address of the server (now `https://trailrise.onrender.com`): the app has accounts (sign up and sign in). Goals kept on the phone move into the account at sign up.
+- Empty: the phone app keeps everything on the phone. There is no sign-in.
 
 After changing it, run `npx cap sync` and rebuild the app.
 

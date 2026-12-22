@@ -43,7 +43,7 @@ Then open http://localhost:8080 in a browser. `dev:memory` keeps data in memory,
 To save data to a real MongoDB database, see `server/README.md`.
 
 ## Phone apps
-With no server address in `web/config.js`, the phone app keeps everything on the phone and needs no account. Add the address of your server to turn on accounts. Goals already on the phone move into the account at sign up.
+The phone app signs in to the server named in `web/config.js`. Goals already on the phone move into the account at sign up. If you run your own server, put its address there. With no address, the app keeps everything on the phone and needs no account.
 
 See `docs/phone-apps.md`.
 

@@ -10,7 +10,7 @@ A goal planner. Plain HTML/CSS/JS front end (no bundler, no framework), Node + M
 Load order in index.html: config.js, native.js, cloud.js, auth.js, app.js (plain scripts, no modules, each wraps itself in a block or IIFE).
 
 ## web/config.js
-`window.TRAILRISE = { api: '' }`. `api` is the server address with no trailing slash. Empty means "same address as this page" (website). The phone apps need the full https address.
+`window.TRAILRISE = { api }`. `api` is the server address with no trailing slash. On a website it is empty, which means "same address as this page". In the phone apps it is the full https address of the online server.
 
 ## Data
 Every item is a JSON object with a string `id` and `u` (last change, ms). Four lists: `goals`, `tasks`, `notes`, `vision`. The server treats the rest as opaque data and never needs to know the fields. Limits: id 1-80 chars `[A-Za-z0-9_-]`, item <= 32 KB, 5000 items per person.
