@@ -5,6 +5,7 @@ Trailrise is a goal planner. Goals sit on a trail map, from this week up to five
 ## Features
 - Goals from this week to 5 years, shown as levels on a trail map
 - Goals with numbers, such as "Apply to 25 good jobs", with a +1 button and a ring that fills as the number grows
+- A small celebration on the map when you reach a goal
 - Today and tomorrow lists
 - Repeating tasks that come back on their own (for example, every month)
 - Vision board

@@ -170,7 +170,7 @@ const guess=t=>{const m=/(\d[\d,]*(?:\.\d+)?)\s*([^\d.,;]*)/.exec(t||'');if(!m)r
 function inc(id,by){
   const g=D.goals.get(id);if(!g||!hasNum(g))return;const was=g.num.n,n=Math.max(0,Math.round((was+by)*100)/100);
   patch('goals',id,{num:{...g.num,n}});const now=D.goals.get(id);if(cur===id&&sheet==='goal')numbers();
-  if(was<g.num.of&&n>=g.num.of&&g.st==='open')toast('That is all '+nf(g.num.of)+(g.num.unit?' '+g.num.unit:'')+'.','I reached it',()=>{patch('goals',id,{st:'done',at:Date.now()});if(cur===id)close();toast('You reached it. Well done.')});
+  if(was<g.num.of&&n>=g.num.of&&g.st==='open')toast('That is all '+nf(g.num.of)+(g.num.unit?' '+g.num.unit:'')+'.','I reached it',()=>{if(cur===id)close();reached(id)});
   else toast(numText(now),'Undo',()=>{patch('goals',id,{num:{...D.goals.get(id).num,n:was}});if(cur===id&&sheet==='goal')numbers()});
 }
 function numbers(){
@@ -285,13 +285,46 @@ function vMap(){
   <rect width="${W}" height="${fy(zs.at(-1).top)+60}" fill="url(#msky)"/><g fill="var(--sun)"><circle cx="${cx+C*.3}" cy="150" r="74" opacity=".25"/><circle cx="${cx+C*.3}" cy="150" r="46"/></g>${puff(cx-C*.32,196,.9)}${puff(cx+C*.36,250,.7)}
   <path d="M${cx-C*.62} ${pk+190}Q${cx-C*.2} ${pk+110} ${cx-26} ${pk+8}Q${cx} ${pk-14} ${cx+26} ${pk+8}Q${cx+C*.22} ${pk+120} ${cx+C*.62} ${pk+190}z" fill="var(--r2)"/><path d="M${cx-26} ${pk+8}Q${cx} ${pk-14} ${cx+26} ${pk+8}L${cx+52} ${pk+52} ${cx+22} ${pk+38} ${cx+4} ${pk+60} ${cx-18} ${pk+36} ${cx-50} ${pk+50}z" fill="#fff" opacity=".9"/>
   ${bg}${deco}
-  <g fill="none" stroke-linecap="round"><path d="${road(P.length-1)}" stroke="#041418" stroke-opacity=".22" stroke-width="36" transform="translate(0 7)"/><path d="${road(P.length-1)}" stroke="#c99a63" stroke-width="35"/><path d="${road(P.length-1)}" stroke="#f3dcb4" stroke-width="27"/><path d="${road(walked)}" stroke="#e59a1c" stroke-width="35"/><path d="${road(walked)}" stroke="#ffd257" stroke-width="27"/></g>${stones}
+  <g fill="none" stroke-linecap="round" class="road"><path d="${road(P.length-1)}" stroke="#041418" stroke-opacity=".22" stroke-width="36" transform="translate(0 7)"/><path d="${road(P.length-1)}" stroke="#c99a63" stroke-width="35"/><path d="${road(P.length-1)}" stroke="#f3dcb4" stroke-width="27"/><path d="${road(walked)}" stroke="#e59a1c" stroke-width="35"/><path d="${road(walked)}" stroke="#ffd257" stroke-width="27"/></g>${stones}
   <path d="M${cx} ${P.at(-1).py+4}V${P.at(-1).py-78}" stroke="#4a2620" stroke-width="5" stroke-linecap="round"/><path d="M${cx+2} ${P.at(-1).py-78}Q${cx+24} ${P.at(-1).py-88} ${cx+54} ${P.at(-1).py-70}Q${cx+30} ${P.at(-1).py-58} ${cx+2} ${P.at(-1).py-46}z" fill="#e2452a"/><path d="M${cx+2} ${P.at(-1).py-62}Q${cx+28} ${P.at(-1).py-72} ${cx+54} ${P.at(-1).py-70}Q${cx+30} ${P.at(-1).py-58} ${cx+2} ${P.at(-1).py-46}z" fill="#b22f19"/></svg>
   <h1 style="left:${ox+20}px">My goals</h1>${signs}${lv}${gone?`<p class="gone" style="top:${fy(34)}px">${gone} more reached before this</p>`:''}`;
-  if(html!==mapHtml){mapHtml=html;$('map').innerHTML=html}
+  mapPts=P;mapRoad=road;
+  if(html!==mapHtml){mapHtml=html;$('map').innerHTML=html;if(fx)$('map').append(fx)}
   if(seek&&loaded){seek=false;locate()}
 }
 function locate(smooth){scrollTo({top:hereY-innerHeight*.56,behavior:smooth?'smooth':'auto'})}
+/* ---------- reaching a goal: its level pops in gold, confetti flies and the gold road runs on to the next level ---------- */
+let fx=null,fxT=0,mapPts=[],mapRoad=null,party=null;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function reached(id){
+  if(D.goals.get(id)?.st!=='done')patch('goals',id,{st:'done',at:Date.now()});
+  celebrate(id);toast('You reached it. Well done.','Undo',()=>{endFx();patch('goals',id,{st:'open'})});
+}
+function endFx(){clearTimeout(fxT);fx?.remove();fx=null}
+function celebrate(id){
+  endFx();const onMap=tab==='goals'&&gmode==='map';gmode='map';if(!onMap)go('goals',0);seek=false;vMap();
+  const n=mapPts.findIndex(q=>q.g?.id===id),q=mapPts[n];if(!q)return;
+  const still=calm(),wait=still?0:onMap?450:200,mk=(c,p)=>{const e=document.createElement('div');e.className=c;p.append(e);return e};
+  scrollTo({top:q.py-innerHeight*.52,behavior:onMap&&!still?'smooth':'auto'});
+  fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');fx.style.cssText=`left:${q.px}px;top:${q.py}px`;
+  const tip=mk('you won',fx);tip.textContent='Level '+q.no+' reached';$('map').append(fx);
+  if(!still){
+    const o={delay:wait,fill:'backwards'},ball=document.querySelector(`#map .lv.done [data-id="${CSS.escape(id)}"] i`);
+    ball?.animate([{transform:'scale(.3)'},{transform:'scale(1.28)',offset:.45},{transform:'scale(.94)',offset:.7},{transform:'none'}],{...o,duration:700,easing:'ease-out'});
+    tip.animate([{opacity:0,scale:.6},{opacity:1,scale:1}],{...o,delay:wait+350,duration:260,easing:'ease-out'});
+    for(const k of[0,160])mk('halo',fx).animate([{transform:'scale(.5)',opacity:.95},{transform:'scale(3.1)',opacity:0}],{...o,delay:wait+120+k,duration:900,easing:'ease-out'});
+    const col=['#ffc93a','#e2452a','#ffffff','#7fd0d8','#ff9d80','#2f8068'];
+    for(let i=0;i<34;i++){
+      const a=-Math.PI/2+(i/33-.5)*Math.PI*1.5,d=80+Math.random()*95,x=Math.cos(a)*d,y=Math.sin(a)*d,e=mk('bit',fx),spin=(Math.random()-.5)*900;
+      e.style.cssText=`background:${col[i%6]};width:${6+i%3*2}px;height:${i%4?11:7}px;border-radius:${i%4?2:9}px`;
+      e.animate([{transform:'translate(0,0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.3,1)'},{transform:`translate(${x}px,${y}px) rotate(${spin*.5}deg)`,opacity:1,offset:.42,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${x*1.2}px,${y+150+Math.random()*70}px) rotate(${spin}deg)`,opacity:0}],{duration:1500+Math.random()*700,delay:wait+100+Math.random()*90,fill:'both'});
+    }
+    const gold=[...document.querySelectorAll('#map .road path')].slice(3),t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',mapRoad(n));
+    const from=t.getTotalLength();
+    for(const p of gold){const L=p.getTotalLength();if(L>from+1)p.animate([{strokeDasharray:`${from} ${L}`},{strokeDasharray:`${L} ${L}`}],{...o,delay:wait+550,duration:900,easing:'ease-in-out'})}
+  }
+  fxT=setTimeout(endFx,wait+3600);
+}
 let mapW=0;const mapRO=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w&&w!==mapW){mapW=w;if(tab==='goals'&&gmode==='map')vMap()}});mapRO.observe($('map'));
 
 const src=v=>window.cloud?photo(v.img):v.img?(v.img.startsWith('data:image/')?v.img:'/_blob/'+encodeURIComponent(v.img)):'';
@@ -351,7 +384,7 @@ const flush=()=>{for(const k in timers){clearTimeout(timers[k].t);const f=timers
 function open(kind,title,html){flush();sheet=kind;$('sh').innerHTML=`<header><h2>${title}</h2><button class="x" data-a="close" aria-label="Close">${ic('x')}</button></header>${html}`;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
 function wrapUp(){flush();settle()}
 function close(){wrapUp();$('sheet').close()}
-$('sheet').addEventListener('close',()=>{wrapUp();sheet=null;const n=D.notes.get(cur);if(n&&!n.t.trim())del('notes',cur);cur=null;render()});
+$('sheet').addEventListener('close',()=>{wrapUp();sheet=null;const n=D.notes.get(cur);if(n&&!n.t.trim())del('notes',cur);cur=null;render();const p=party;party=null;if(p&&D.goals.get(p)?.st==='done')celebrate(p)});
 let cur=null;
 const chips=(name,list,v)=>`<div class="row wrapr" role="radiogroup">${list.map(([k,n])=>`<button class="pill" role="radio" aria-checked="${k===v}" data-a="chip" data-n="${name}" data-v="${k}">${n}</button>`).join('')}</div>`;
 const pick=n=>document.querySelector(`#sh [data-n="${n}"][aria-checked=true]`)?.dataset.v;
@@ -610,7 +643,7 @@ const A={
   deltask:()=>undoDel('tasks',cur,'Deleted'),delgoal:()=>undoDel('goals',cur,'Goal deleted'),delnote:()=>{flush();undoDel('notes',cur,'Note deleted')},
   delvis:()=>undoDel('vision',cur,'Card deleted'),
   renew:b=>{const g=D.goals.get(cur);patch('goals',cur,{per:per(g.h)});b.parentNode.remove();toast('Good. It is current again.')},
-  reach:()=>{flush();const g=D.goals.get(cur),d=g.st!=='done';patch('goals',g.id,{st:d?'done':'open',at:Date.now()});close();toast(d?'You reached it. Well done.':'Open again',d?'Undo':'',()=>patch('goals',g.id,{st:'open'}))},
+  reach:()=>{flush();const g=D.goals.get(cur),d=g.st!=='done';close();if(d)return reached(g.id);patch('goals',g.id,{st:'open',at:Date.now()});toast('Open again')},
   stick:b=>{const g=D.goals.get(cur),s=g.steps.find(s=>s.id===b.dataset.s),t=planned(s.id,g.id);flush();if(t&&!s.done)tick(t.id);else patch('goals',cur,{steps:D.goals.get(cur).steps.map(x=>x.id===s.id?{...x,done:!x.done}:x)});steps()},
   calopen:b=>{const id=calOf(b),c=CAL[id];c.up=!c.up;c.mode='d';calDraw(id,'.dbtn');if(c.up)$(id+'w').scrollIntoView({block:'nearest',behavior:'smooth'})},
   calmode:b=>{const id=calOf(b);CAL[id].mode=CAL[id].mode==='m'?'d':'m';calDraw(id,'.calt')},calgo:b=>calGo(calOf(b),+b.dataset.v),
@@ -635,7 +668,7 @@ const A={
   lvis:b=>{$('look').close();visSheet(b.dataset.id)},lgoal:b=>{$('look').close();goalSheet(b.dataset.id);addStep()},lcap:()=>{$('look').close();capture('tomorrow')},
   review,saverev:()=>{put('notes',{id:nid(),t:revText(),c:Date.now(),e:Date.now(),rev:today()});ls.set('gh.rev',{});close();toast('Saved to notes')},
   copyrev:async()=>{try{await navigator.clipboard.writeText(revText());toast('Copied. Paste it into a message.')}catch{toast('Copying is blocked here. Save it to notes instead.')}},
-  rdone:b=>{patch('goals',b.dataset.id,{st:'done',at:Date.now()});revGoals()},rkeep:b=>{const g=D.goals.get(b.dataset.id);g.due?setDue(g.id,plus(today(),7)):patch('goals',g.id,{per:nextWk()});revGoals()},
+  rdone:b=>{party=b.dataset.id;patch('goals',b.dataset.id,{st:'done',at:Date.now()});revGoals()},rkeep:b=>{const g=D.goals.get(b.dataset.id);g.due?setDue(g.id,plus(today(),7)):patch('goals',g.id,{per:nextWk()});revGoals()},
   rdrop:b=>{const o=del('goals',b.dataset.id);revGoals();toast('Let go','Undo',()=>{put('goals',o);revGoals()})},backup
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
