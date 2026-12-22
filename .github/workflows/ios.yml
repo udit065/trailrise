@@ -1,0 +1,44 @@
+name: iOS simulator build
+
+# Compiles the app and the widgets for the simulator without signing.
+on:
+  push:
+    paths:
+      - ios/**
+      - package-lock.json
+      - .github/workflows/ios.yml
+  workflow_dispatch:
+
+jobs:
+  simulator:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Copy the web app and create the Capacitor Swift package
+        run: npx cap sync ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project from ios/project.yml
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build for the iOS simulator without signing
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO

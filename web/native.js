@@ -133,12 +133,12 @@
             smallIcon: 'ic_stat_trailrise',
             iconColor: '#c8371b',
             extra: { route: '#tomorrow' },
+            // Inexact on purpose: the plugin would otherwise ask for the exact-alarm permission.
+            isExactNotification: false,
             schedule: {
               on: { hour: t.hour, minute: t.minute },
               repeats: true,
-              // Inexact on purpose: no exact-alarm permission is requested.
-              allowWhileIdle: false,
-              isExactNotification: false
+              allowWhileIdle: false
             }
           }]
         });

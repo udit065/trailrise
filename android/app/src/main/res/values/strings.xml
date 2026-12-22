@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Trailrise</string>
+    <string name="title_activity_main">Trailrise</string>
+    <string name="package_name">com.trailrise.app</string>
+    <string name="custom_url_scheme">com.trailrise.app</string>
+    <string name="widget_today_label">Trailrise Today</string>
+    <string name="widget_today_description">Today\'s date, your progress, and up to five tasks with done circles.</string>
+    <string name="widget_sunrise_label">Trailrise Sunrise</string>
+    <string name="widget_sunrise_description">A small sunrise over the ridges. The sun climbs as you finish today\'s tasks.</string>
+    <string name="widget_trail_label">Trailrise Trail</string>
+    <string name="widget_trail_description">A winding road with gold milestones, your current goal and how far you are.</string>
+</resources>

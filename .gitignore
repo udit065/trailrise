@@ -19,4 +19,4 @@ out/
 *.apk
 *.aab
 xcuserdata/
-ios/App/*.xcodeproj/
+ios/App.xcodeproj/
