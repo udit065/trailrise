@@ -2,7 +2,7 @@
 // Page files are network first (with a short timeout) so updates arrive,
 // and fall back to the copy kept here. /api/ is never touched.
 
-const VERSION = '2';
+const VERSION = '3';
 const SHELL_CACHE = 'trailrise-shell-v' + VERSION;
 const NETWORK_TIMEOUT_MS = 3000;
 
