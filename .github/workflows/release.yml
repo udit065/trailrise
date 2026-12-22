@@ -1,0 +1,25 @@
+name: Publish APK release
+
+# Puts trailrise.apk from this branch on the Releases page.
+on:
+  push:
+    branches: [apk]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the file
+        run: sha256sum -c trailrise.apk.sha256
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(tr -d '[:space:]' < VERSION)"
+          gh release create "$V" trailrise.apk --target main --title "Trailrise $V for Android" --notes-file NOTES.md --latest
