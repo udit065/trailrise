@@ -96,11 +96,12 @@ main{min-height:100%;padding-bottom:calc(96px + var(--bot))}
 .you{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#0c3239;font-weight:800;font-size:14px;line-height:1;padding:9px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 10px rgb(4 20 24/.3);animation:bob 1.6s ease-in-out infinite;pointer-events:none}
 .you:after{content:"";position:absolute;left:50%;top:calc(100% - 1px);border:7px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
 .gone{position:absolute;width:100%;text-align:center;font-size:14px;color:#f4faf8}
-@keyframes ping{from{transform:scale(.88);opacity:.9}to{transform:scale(1.28);opacity:0}}@keyframes bob{50%{margin-top:-6px}}
+@keyframes ping{from{transform:scale(.88);opacity:.9}to{transform:scale(1.28);opacity:0}}@keyframes bob{50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.you,.lv.here i:after{animation:none}}
 
 /* reaching a goal */
 #fx{position:absolute;width:0;height:0;z-index:3;pointer-events:none}#fx .won{left:0;top:-46px;z-index:1;background:#ffc93a;color:#3a2300;animation:none}#fx .won:after{border-top-color:#ffc93a}
+#map>svg{will-change:transform}#map>.seg1{position:absolute;pointer-events:none;overflow:visible}
 #fx .bit{position:absolute;margin:-5px}#fx .halo{position:absolute;inset:-34px;width:68px;height:68px;border-radius:50%;border:4px solid #ffd257;opacity:0}
 
 /* vision */

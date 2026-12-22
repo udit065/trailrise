@@ -285,7 +285,7 @@ function vMap(){
   <rect width="${W}" height="${fy(zs.at(-1).top)+60}" fill="url(#msky)"/><g fill="var(--sun)"><circle cx="${cx+C*.3}" cy="150" r="74" opacity=".25"/><circle cx="${cx+C*.3}" cy="150" r="46"/></g>${puff(cx-C*.32,196,.9)}${puff(cx+C*.36,250,.7)}
   <path d="M${cx-C*.62} ${pk+190}Q${cx-C*.2} ${pk+110} ${cx-26} ${pk+8}Q${cx} ${pk-14} ${cx+26} ${pk+8}Q${cx+C*.22} ${pk+120} ${cx+C*.62} ${pk+190}z" fill="var(--r2)"/><path d="M${cx-26} ${pk+8}Q${cx} ${pk-14} ${cx+26} ${pk+8}L${cx+52} ${pk+52} ${cx+22} ${pk+38} ${cx+4} ${pk+60} ${cx-18} ${pk+36} ${cx-50} ${pk+50}z" fill="#fff" opacity=".9"/>
   ${bg}${deco}
-  <g fill="none" stroke-linecap="round" class="road"><path d="${road(P.length-1)}" stroke="#041418" stroke-opacity=".22" stroke-width="36" transform="translate(0 7)"/><path d="${road(P.length-1)}" stroke="#c99a63" stroke-width="35"/><path d="${road(P.length-1)}" stroke="#f3dcb4" stroke-width="27"/><path d="${road(walked)}" stroke="#e59a1c" stroke-width="35"/><path d="${road(walked)}" stroke="#ffd257" stroke-width="27"/></g>${stones}
+  <g fill="none" stroke-linecap="round"><path d="${road(P.length-1)}" stroke="#041418" stroke-opacity=".22" stroke-width="36" transform="translate(0 7)"/><path d="${road(P.length-1)}" stroke="#c99a63" stroke-width="35"/><path d="${road(P.length-1)}" stroke="#f3dcb4" stroke-width="27"/><path d="${road(walked)}" stroke="#e59a1c" stroke-width="35"/><path d="${road(walked)}" stroke="#ffd257" stroke-width="27"/></g>${stones}
   <path d="M${cx} ${P.at(-1).py+4}V${P.at(-1).py-78}" stroke="#4a2620" stroke-width="5" stroke-linecap="round"/><path d="M${cx+2} ${P.at(-1).py-78}Q${cx+24} ${P.at(-1).py-88} ${cx+54} ${P.at(-1).py-70}Q${cx+30} ${P.at(-1).py-58} ${cx+2} ${P.at(-1).py-46}z" fill="#e2452a"/><path d="M${cx+2} ${P.at(-1).py-62}Q${cx+28} ${P.at(-1).py-72} ${cx+54} ${P.at(-1).py-70}Q${cx+30} ${P.at(-1).py-58} ${cx+2} ${P.at(-1).py-46}z" fill="#b22f19"/></svg>
   <h1 style="left:${ox+20}px">My goals</h1>${signs}${lv}${gone?`<p class="gone" style="top:${fy(34)}px">${gone} more reached before this</p>`:''}`;
   mapPts=P;mapRoad=road;
@@ -294,13 +294,13 @@ function vMap(){
 }
 function locate(smooth){scrollTo({top:hereY-innerHeight*.56,behavior:smooth?'smooth':'auto'})}
 /* ---------- reaching a goal: its level pops in gold, confetti flies and the gold road runs on to the next level ---------- */
-let fx=null,fxT=0,mapPts=[],mapRoad=null,party=null;
+let fx=null,fxRoad=null,fxT=0,mapPts=[],mapRoad=null,party=null;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function reached(id){
   if(D.goals.get(id)?.st!=='done')patch('goals',id,{st:'done',at:Date.now()});
   celebrate(id);toast('You reached it. Well done.','Undo',()=>{endFx();patch('goals',id,{st:'open'})});
 }
-function endFx(){clearTimeout(fxT);fx?.remove();fx=null}
+function endFx(){clearTimeout(fxT);fx?.remove();fxRoad?.remove();fx=fxRoad=null}
 function celebrate(id){
   endFx();const onMap=tab==='goals'&&gmode==='map';gmode='map';if(!onMap)go('goals',0);seek=false;vMap();
   const n=mapPts.findIndex(q=>q.g?.id===id),q=mapPts[n];if(!q)return;
@@ -319,9 +319,15 @@ function celebrate(id){
       e.style.cssText=`background:${col[i%6]};width:${6+i%3*2}px;height:${i%4?11:7}px;border-radius:${i%4?2:9}px`;
       e.animate([{transform:'translate(0,0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.3,1)'},{transform:`translate(${x}px,${y}px) rotate(${spin*.5}deg)`,opacity:1,offset:.42,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${x*1.2}px,${y+150+Math.random()*70}px) rotate(${spin}deg)`,opacity:0}],{duration:1500+Math.random()*700,delay:wait+100+Math.random()*90,fill:'both'});
     }
-    const gold=[...document.querySelectorAll('#map .road path')].slice(3),t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',mapRoad(n));
-    const from=t.getTotalLength();
-    for(const p of gold){const L=p.getTotalLength();if(L>from+1)p.animate([{strokeDasharray:`${from} ${L}`},{strokeDasharray:`${L} ${L}`}],{...o,delay:wait+550,duration:900,easing:'ease-in-out'})}
+    /* the road to the next level is already gold underneath; a cream copy of that one stretch draws back to show it */
+    const z=mapPts.findIndex(p=>p.st==='here'),to=z>n?z:0;
+    if(to){
+      const y0=mapPts[to].py,h=q.py-y0,d=mapRoad(to).slice(mapRoad(n).length),NS='http://www.w3.org/2000/svg',v=document.createElementNS(NS,'svg');
+      v.setAttribute('class','seg1');v.setAttribute('width',$('map').clientWidth);v.setAttribute('height',h);v.setAttribute('viewBox',`0 ${y0} ${$('map').clientWidth} ${h}`);v.style.cssText=`left:0;top:${y0}px`;
+      for(const[c,w]of[['#c99a63',35],['#f3dcb4',27]]){const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${q.px} ${q.py}${d}`);p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);v.append(p)}
+      document.querySelector('#map>svg').after(v);fxRoad=v;
+      for(const p of v.children){const L=p.getTotalLength();p.style.strokeDasharray=`0 ${L} ${L}`;p.animate([{strokeDasharray:`0 0 ${L}`},{strokeDasharray:`0 ${L} ${L}`}],{...o,delay:wait+550,duration:900,easing:'ease-in-out'}).onfinish=()=>v.remove()}
+    }
   }
   fxT=setTimeout(endFx,wait+3600);
 }

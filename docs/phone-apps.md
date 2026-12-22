@@ -41,6 +41,8 @@ After changing it, run `npx cap sync` and rebuild the app.
 
 ## Rebuild the APK
 
+You need Node.js 24 or newer.
+
 ```
 npm ci
 npx cap sync android
