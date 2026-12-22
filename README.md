@@ -25,6 +25,22 @@ Trailrise is a goal planner. Goals sit on a trail map, from this week up to five
 
 Screenshots are in `docs/images/`.
 
+## Download the Android app
+You need a phone or tablet with Android 8.0 or newer.
+
+1. On your phone, open this link: **[Download trailrise.apk](https://github.com/udit065/trailrise/releases/latest/download/trailrise.apk)**
+2. If the browser warns about this type of file, choose to download it anyway. This appears because the app does not come from the Play Store.
+3. Open the downloaded file. If Android asks, allow your browser to install apps, then go back and tap **Install**.
+4. Open Trailrise and tap **Create account**.
+
+You can also find the file yourself: on this GitHub page, open **Releases**, choose the newest version and tap `trailrise.apk` under **Assets**.
+
+**To update:** download the newest file and install it over the app you have. Do not uninstall first.
+
+**Without installing:** open [trailrise.onrender.com](https://trailrise.onrender.com) in any browser. This also works on iPhone.
+
+Your account and goals are saved on the Trailrise server. The first start can take about a minute if the server has been asleep.
+
 ## Folders
 - `web/`: the app (HTML, CSS, JavaScript), the website icons and the offline support (`sw.js`)
 - `server/`: the Node and Express API, which also serves `web/` as a website
