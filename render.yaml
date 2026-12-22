@@ -6,6 +6,8 @@ services:
     name: trailrise
     runtime: node
     plan: free
+    # Closest Render region to the database in Mumbai. It cannot be changed after the service is created.
+    region: singapore
     rootDir: server
     buildCommand: npm ci
     startCommand: npm start
@@ -17,7 +19,7 @@ services:
         - web/**
     envVars:
       - key: NODE_VERSION
-        value: 20.19.0
+        value: 24.24.0
       - key: MONGODB_URI
         sync: false
       - key: DB_NAME
