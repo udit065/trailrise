@@ -1,0 +1,23 @@
+{
+  "name": "trailrise-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trailrise API and website server",
+  "type": "module",
+  "main": "src/start.js",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node src/start.js",
+    "dev:memory": "node src/dev-memory.js",
+    "test": "node --test --test-concurrency=1 test/auth.test.js test/sync.test.js test/photos.test.js test/security.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^7.10.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
+  }
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trailrise</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="auth.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ff9b78" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0a1c33" media="(prefers-color-scheme:dark)">
+</head>
+<body>
+<svg hidden>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.800l5.900-.8z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 5v3M4.500 10.500l1.800 1.300M19.500 10.500l-1.800 1.300"/></symbol>
+<symbol id="i-peak" viewBox="0 0 24 24"><path d="M2.500 19L9.500 7l4 6.800L15.800 10l5.700 9z"/></symbol>
+<symbol id="i-pic" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="3"/><path d="M4 16.500l4.500-4.300 4 3.800 3-2.600 4.700 4"/><circle cx="15.500" cy="9" r="1.300"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19l.8-4L16.500 4.300l3.200 3.200L9 18.200z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.500-5 6.500-8.200 6.500-11.200a6.500 6.500 0 00-13 0C5.500 12.800 7.500 16 12 21z"/><circle cx="12" cy="9.800" r="2.200"/></symbol>
+<symbol id="i-rep" viewBox="0 0 24 24"><path d="M4 11V9.500A3.500 3.500 0 017.500 6H19M16 3l3 3-3 3M20 13v1.500a3.500 3.500 0 01-3.500 3.500H5M8 21l-3-3 3-3"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.500c0-2.500-3-3.800-3-7.500a6 6 0 0112 0c0 3.700-3 5-3 7.500zM10 21h4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
+<div id="note" role="status" hidden></div>
+<main>
+<div id="v-today">
+  <div class="hero">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="sun"><circle cx="292" cy="150" r="66" fill="var(--sun)" opacity=".22"/><circle cx="292" cy="150" r="48" fill="var(--sun)" opacity=".35"/><circle cx="292" cy="150" r="33" fill="var(--sun)"/></g>
+      <path fill="var(--r5)" d="M-200 214Q-120 170-60 188T40 168Q80 150 118 176T214 172Q262 150 306 178T420 160Q500 150 620 196V300H-200z"/>
+      <path fill="var(--r2)" d="M-200 236Q-100 206-20 214Q40 204 84 184Q104 176 126 194Q170 222 226 212T350 196Q400 190 470 214T620 220V300H-200z"/>
+      <path fill="var(--ry)" d="M-200 262Q-80 240 0 246Q70 240 120 218Q150 204 172 182Q182 172 192 184Q214 214 250 228T360 240Q440 236 620 250V300H-200z"/>
+      <path fill="var(--rm)" opacity=".55" d="M182 176Q190 196 184 208Q200 222 196 240Q230 250 262 262Q300 252 330 240Q280 234 250 228Q214 214 192 184Q187 178 182 176z"/>
+      <path d="M182 178V152" stroke="var(--skyink)" stroke-width="2.200" stroke-linecap="round"/><path d="M183 152Q193 149 202 155Q194 159 183 163z" fill="var(--acc)"/>
+      <path fill="var(--rw)" d="M-200 280Q-60 252 40 262T210 264Q300 246 400 264T620 262V300H-200z"/>
+      <path d="M150 300Q196 284 168 272Q140 262 172 250Q196 240 180 226Q170 214 181 196" fill="none" stroke="var(--sun)" stroke-opacity=".75" stroke-width="2.400" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path fill="var(--bg)" d="M-200 294Q-40 276 90 286T320 284Q440 276 620 292V301H-200z"/>
+    </svg>
+    <div class="wrap">
+      <div class="row sp"><h1 id="date"></h1><button class="x" data-a="menu" aria-label="Backup and help"><svg class="ic"><use href="#i-more"/></svg></button></div>
+      <p id="dm" style="font-weight:600;margin-top:4px"></p><p id="count"></p>
+      <div class="seg" role="group" aria-label="Day"><button data-a="day" data-v="0">Today</button><button data-a="day" data-v="1">Tomorrow</button></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul id="tasks"></ul>
+    <p id="hint" class="soft" style="margin-top:12px"></p>
+    <form class="add" id="addf"><input id="addi" autocomplete="off" enterkeyhint="done" maxlength="300"><button class="sq" aria-label="Add"><svg class="ic"><use href="#i-plus"/></svg></button></form>
+    <div id="more"></div>
+  </div>
+</div>
+<div id="v-goals" hidden>
+  <div id="gbar"><div class="seg" role="group" aria-label="Show goals as"><button data-a="gmode" data-v="map">Map</button><button data-a="gmode" data-v="list">List</button></div><button class="cala" id="locate" data-a="locate" aria-label="Go to where you are now"><svg class="ic"><use href="#i-pin"/></svg></button></div>
+  <div id="map"></div>
+  <div id="glist"><div class="sky"><div class="wrap"><h1>My goals</h1><p style="margin-top:8px;max-width:20ch">Far off at the top, right in front of you at the bottom.</p></div></div>
+  <div id="ridges"></div>
+  <div class="wrap" id="under"></div></div>
+</div>
+<div id="v-vision" hidden><div class="wrap head"><h1>Vision board</h1><div id="vbody"></div></div></div>
+<div id="v-notes" hidden><div class="wrap head">
+  <h1>Notes</h1>
+  <button class="main" data-a="newnote" style="margin:16px 0;width:100%"><svg class="ic"><use href="#i-pen"/></svg>Write a note</button>
+  <input id="q" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+  <div id="nlist"></div></div></div>
+</main>
+<nav aria-label="Main"><div>
+<button data-a="tab" data-v="today"><svg class="ic"><use href="#i-sun"/></svg>Today</button>
+<button data-a="tab" data-v="goals"><svg class="ic"><use href="#i-peak"/></svg>Goals</button>
+<button id="cap" data-a="capture" aria-label="Write something down"><svg class="ic"><use href="#i-plus"/></svg></button>
+<button data-a="tab" data-v="vision"><svg class="ic"><use href="#i-pic"/></svg>Vision</button>
+<button data-a="tab" data-v="notes"><svg class="ic"><use href="#i-pen"/></svg>Notes</button>
+</div></nav>
+<dialog id="sheet" aria-label="Details"><div class="sh" id="sh"></div></dialog>
+<dialog id="look" aria-label="Vision board, full screen"><button class="x" data-a="unlook" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><div id="reel" tabindex="0"></div>
+<div class="pn"><button data-a="slide" data-v="-1" aria-label="Previous"><svg class="ic"><use href="#i-l"/></svg></button><span id="pos"></span><button data-a="slide" data-v="1" aria-label="Next"><svg class="ic"><use href="#i-r"/></svg></button></div></dialog>
+<div id="toast" popover="manual" role="status"><span></span><button></button></div>
+
+<script src="config.js"></script>
+<script src="native.js"></script>
+<script src="cloud.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

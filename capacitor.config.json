@@ -1,0 +1,12 @@
+{
+  "appId": "com.trailrise.app",
+  "appName": "Trailrise",
+  "webDir": "web",
+  "backgroundColor": "#f1f8f7",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_trailrise",
+      "iconColor": "#c8371b"
+    }
+  }
+}

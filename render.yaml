@@ -1,0 +1,28 @@
+# Render blueprint: one free web service that serves the API and the website.
+# Set MONGODB_URI in the Render dashboard (it is marked sync: false, so it is
+# never stored in this file).
+services:
+  - type: web
+    name: trailrise
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    # The website is in web/, outside rootDir, so its changes must also trigger a deploy.
+    buildFilter:
+      paths:
+        - server/**
+        - web/**
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.0
+      - key: MONGODB_URI
+        sync: false
+      - key: DB_NAME
+        value: trailrise
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ALLOWED_ORIGINS
+        value: ""

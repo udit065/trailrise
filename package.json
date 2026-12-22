@@ -1,0 +1,22 @@
+{
+  "name": "trailrise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trailrise goal planner: web app, server, and Capacitor phone apps",
+  "scripts": {
+    "cap:sync": "cap sync",
+    "cap:android": "cap open android",
+    "cap:ios": "cap open ios"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/local-notifications": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  }
+}
