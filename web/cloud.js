@@ -4,6 +4,8 @@
 (function () {
 'use strict';
 const W = window;
+/* A phone app with no server address in config.js keeps everything on the phone and has no accounts. */
+if (W.native && W.native.platform !== 'web' && !(W.TRAILRISE && W.TRAILRISE.api)) return;
 const LISTS = ['goals', 'tasks', 'notes', 'vision'];
 const DB_NAME = 'trailrise-cloud', STORE = 'kv', LS = 'tr.cloud.', PHOTO_CACHE = 'trailrise-photos';
 const MAX_OPS = 200, MAX_ITEM = 32 * 1024, MAX_PHOTO = 1.5 * 1024 * 1024;

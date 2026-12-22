@@ -30,13 +30,14 @@ const COL=['r5','r2','ry','rm','rw','acc'], INKCOL={r5:'#a8452f',r2:'#8f4a48',ry
 const D={goals:new Map,tasks:new Map,notes:new Map,vision:new Map};
 const Q={}, busy=new Set; let refs=null, local=false, loaded=false, uid=null, assets=null, dl=null;
 let out={};
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const phone=!!window.native&&native.platform!=='web';
 const saveOut=()=>{if(uid)ls.set('gh.out',{uid,ops:out})};
 function put(c,o){o={...o,u:Date.now()};D[c].set(o.id,o);queue(c,o.id,o);render();return o}
 function patch(c,id,p){const o=D[c].get(id);if(!o)return;const n={...o,...p};if('t'in p&&p.t!==o.t)delete n.ex;return put(c,n)}
 function del(c,id){const o=D[c].get(id);D[c].delete(id);queue(c,id,null);render();return o}
 function queue(c,id,o){
-  if(local)return ls.set('gh.local',Object.fromEntries(Object.entries(D).map(([k,m])=>[k,[...m.values()]])));
+  if(local){if(!ls.set('gh.local',Object.fromEntries(Object.entries(D).map(([k,m])=>[k,[...m.values()]]))))say('Storage is full, so new things are not being saved. Delete some old notes or photos.');return}
   out[c+'/'+id]=o&&JSON.parse(JSON.stringify(o));saveOut();pump(c+'/'+id);
 }
 async function pump(key){
@@ -68,7 +69,7 @@ async function boot(){
   if(!uid){
     clearTimeout(slow);local=true;loaded=true;
     const s=ls.get('gh.local');if(s)for(const c in D)for(const o of s[c]||[])if(!D[c].has(o.id))D[c].set(o.id,o);
-    say('Not signed in, so this is saved only in this browser.');return render();
+    if(!phone)say('Not signed in, so this is saved only in this browser.');else if(!s)starter();return render();
   }
   const base='data/users/'+uid+'/lists/';refs=Object.fromEntries(Object.keys(D).map(c=>[c,db.collection(base+c)]));
   const old=ls.get('gh.out');if(old?.uid===uid)out={...old.ops,...out};saveOut();
@@ -91,11 +92,22 @@ async function bootCloud(){
   for(const c in D)refs[c].onSnapshot(s=>{
     Q[c]=s.docs.map(d=>({...d.data(),id:d.id}));merge(c);
     if(s.docs.length||!s.metadata.fromCache)wait.delete(c);
-    if(!wait.size&&!loaded){loaded=true;clearTimeout(slow);if(!Object.keys(out).length)say('');if(cloud.isNew){cloud.isNew=false;starter()}}
+    if(!wait.size&&!loaded){loaded=true;clearTimeout(slow);if(!Object.keys(out).length)say('');if(cloud.isNew){cloud.isNew=false;moveIn()||starter()}}
     render();
   });
   Object.keys(out).forEach(pump);
   if(window.native?.platform==='web'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+/* goals kept on this phone before there was an account move into the new account; the phone copy goes once they are queued */
+function moveIn(){
+  const s=ls.get('gh.local');let n=0;if(!s)return 0;
+  for(const c in D)for(const o of s[c]||[])if(!D[c].has(o.id)){const pic=/^data:image/.test(o.img||'')&&o.img;put(c,pic?{...o,img:''}:o);n++;if(pic)movePic(o.id,pic)}
+  try{if(n)localStorage.removeItem('gh.local')}catch{}
+  return n;
+}
+async function movePic(id,data){
+  try{const[h,b]=data.split(','),type=h.slice(5).split(';')[0];const r=await assets.upload(new Blob([Uint8Array.from(atob(b),x=>x.charCodeAt(0))],{type}),{type});patch('vision',id,{img:r.id})}
+  catch{toast('A photo could not be moved. Add it to its card again.')}
 }
 /* a few general examples so a new person can see how it works; `ex` marks them until their words are changed */
 function starter(){
@@ -195,7 +207,7 @@ function vToday(){
   const exs=!day&&examples().length;
   $('more').innerHTML=
     (exs?`<div class="exb"><p>These are examples, so you can look around. Edit them or start clean.</p><button class="pill" data-a="clearex">Clear examples</button></div>`:'')+
-    (!day&&loaded&&window.cloud&&window.native&&native.platform!=='web'&&!ls.get('gh.remask')?`<div class="exb"><p><b>Shall I remind you at 9 pm?</b> One quiet nudge each evening to plan tomorrow.</p><div class="row"><button class="pill" data-a="remyes">Yes, remind me</button><button class="quiet" data-a="remno">Not now</button></div></div>`:'')+
+    (!day&&loaded&&phone&&!ls.get('gh.remask')?`<div class="exb"><p><b>Shall I remind you at 9 pm?</b> One quiet nudge each evening to plan tomorrow.</p><div class="row"><button class="pill" data-a="remyes">Yes, remind me</button><button class="quiet" data-a="remno">Not now</button></div></div>`:'')+
     (old.length?`<section class="blk"><h2>Carried over</h2><ul>${old.map(t=>taskRow(t,1)).join('')}</ul></section>`:'')+
     (!day&&hr>=17?`<p style="margin-top:22px"><button class="main" data-a="day" data-v="1" style="width:100%">Plan tomorrow</button></p>`:'')+
     (!day&&(dow===0||dow===1)&&loaded&&goals().length&&!reviewed()?`<p style="margin-top:12px"><button class="pill" data-a="review" style="width:100%;text-align:center">Look back at your week</button></p>`:'')+
@@ -548,14 +560,14 @@ function revText(){const n=weekData().reduce((a,b)=>a+b[1],0),R=[...D.goals.valu
 
 function menu(){
   const me=window.cloud?.user;
-  open('menu',me?'Settings':'Backup and help',`${me?`<div class="me"><span aria-hidden="true">${esc(me.name.trim()[0]?.toUpperCase()||'?')}</span><div><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>`:'<p>Your goals save to your Claude account, so they are the same on your phone and computer. It needs internet to open.</p>'}
-  ${me&&window.native?'<div class="f"><div class="row sp"><p class="l" id="rl">Evening reminder <small>One quiet nudge to plan tomorrow.</small></p><button class="switch" role="switch" data-a="rem" id="rs" aria-checked="false" aria-labelledby="rl"><i></i></button></div><div id="rt"></div></div>':''}
+  open('menu',me||phone?'Settings':'Backup and help',`${me?`<div class="me"><span aria-hidden="true">${esc(me.name.trim()[0]?.toUpperCase()||'?')}</span><div><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>`:phone?'<p>Your goals are kept on this phone only. Save a backup now and then.</p>':'<p>Your goals save to your Claude account, so they are the same on your phone and computer. It needs internet to open.</p>'}
+  ${(me||phone)&&window.native?'<div class="f"><div class="row sp"><p class="l" id="rl">Evening reminder <small>One quiet nudge to plan tomorrow.</small></p><button class="switch" role="switch" data-a="rem" id="rs" aria-checked="false" aria-labelledby="rl"><i></i></button></div><div id="rt"></div></div>':''}
   ${examples().length?`<div class="f"><p class="l">Example items <small>Removes only the examples you have not reworded.</small></p><button class="pill" data-a="clearex">Clear the examples</button></div>`:''}
   <div class="f"><p class="l">Keep a copy <small>Everything except the photos themselves, as one file.</small></p><div class="row wrapr"><button class="pill" data-a="backup">Save a backup</button><label class="pill" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">Bring back a backup<input id="rf" type="file" accept=".json,application/json" style="position:absolute;opacity:0;inset:0;width:100%"></label></div></div>
   <div class="f"><p class="l">A rhythm that works</p><p>In the evening, pick one to three things for tomorrow. In the morning, start with the starred one. Once a week, look back and set the next week.</p></div>
   ${me?'<div class="f"><p class="l">Account</p><div class="row wrapr"><button class="pill" data-a="signout">Sign out</button><button class="pill" data-a="pw">Change password</button></div><button class="quiet danger" data-a="erase" style="margin-top:8px">Delete my account</button></div>':''}
   <div class="foot"><button class="main" data-a="close">Close</button></div>`);
-  if(me&&window.native)native.reminder.get().then(showRem);
+  if((me||phone)&&window.native)native.reminder.get().then(showRem);
 }
 function showRem(r){
   if(r.on)ls.set('gh.remask',1);
