@@ -138,7 +138,8 @@
             schedule: {
               on: { hour: t.hour, minute: t.minute },
               repeats: true,
-              allowWhileIdle: false
+              // Also fire when the phone is asleep. Android may still delay it a little.
+              allowWhileIdle: true
             }
           }]
         });
